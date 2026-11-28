@@ -4,6 +4,7 @@ import { brand } from "@/lib/content";
 import { getCart } from "@/lib/shopify";
 import { readSession } from "@/lib/customer-session";
 import { BagIcon, HeartIcon, SearchIcon, UserIcon } from "./Icons";
+import HeaderAutoHide from "./HeaderAutoHide";
 import MobileMenu from "./MobileMenu";
 
 export default async function Header() {
@@ -14,6 +15,7 @@ export default async function Header() {
 
   return (
     <header className="site-header">
+      <HeaderAutoHide />
       <MobileMenu bagCount={count} loggedIn={loggedIn} />
       <Link href="/" className="logo" aria-label="Viraasat Griha, home">
         <img src="/logo.svg" alt="" width={40} height={40} className="logo-mark" />

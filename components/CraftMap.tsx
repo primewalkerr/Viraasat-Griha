@@ -26,7 +26,8 @@ export default function CraftMap({ cities }: { cities: CityCard[] }) {
 
   useEffect(() => {
     if (pins.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = setInterval(() => { if (!paused.current) setActive((a) => (a + 1) % pins.length); }, 5000);
+    const ms = window.matchMedia("(max-width: 600px)").matches ? 4000 : 5000;
+    const t = setInterval(() => { if (!paused.current) setActive((a) => (a + 1) % pins.length); }, ms);
     return () => clearInterval(t);
   }, [pins.length]);
 
