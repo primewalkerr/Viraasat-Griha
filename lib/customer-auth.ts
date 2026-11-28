@@ -126,7 +126,7 @@ async function customerAccountFetch<T>(accessToken: string, query: string, varia
 }
 
 export type OrderTone = "delivered" | "processing" | "cancelled" | "active";
-export type CustomerOrder = { id: string; number: string; date: string; status: string; tone: OrderTone; statusUrl: string | null; total: string; images: string[] };
+export type CustomerOrder = { id: string; number: string; date: string; status: string; tone: OrderTone; href: string | null; total: string; images: string[] };
 export type CustomerAddress = { id: string; name: string | null; address1: string | null; address2: string | null; city: string | null; province: string | null; zip: string | null; phone: string | null; isDefault: boolean };
 export type Customer = { firstName: string | null; lastName: string | null; email: string | null; orders: CustomerOrder[]; addresses: CustomerAddress[] };
 
@@ -141,7 +141,7 @@ const CUSTOMER_QUERY = `
       }
       orders(first: 10, sortKey: PROCESSED_AT, reverse: true) {
         edges { node {
-          id name processedAt cancelledAt financialStatus fulfillmentStatus statusPageUrl
+          id name processedAt cancelledAt financialStatus fulfillmentStatus
           totalPrice { amount currencyCode }
           lineItems(first: 3) { edges { node { image { url } } } }
         } }
@@ -153,6 +153,21 @@ const CUSTOMER_QUERY = `
 function formatPrice(amount: string, currency: string): string {
   const n = Number(amount);
   return currency === "INR" ? `₹${n.toLocaleString("en-IN")}` : `${currency} ${n.toLocaleString("en-IN")}`;
+}
+
+function formatDate(iso: string): string {
+  return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+}
+
+function httpsOrNull(url: unknown): string | null {
+  return typeof url === "string" && url.startsWith("https://") ? url : null;
+}
+
+const ORDER_GID = "gid://shopify/Order/";
+
+function orderPath(gid: string): string | null {
+  const id = gid.startsWith(ORDER_GID) ? gid.slice(ORDER_GID.length) : "";
+  return /^\d+$/.test(id) ? `/account/orders/${id}` : null;
 }
 
 // Customer Account API 2025-01 reports shipment progress in fulfillmentStatus (DELIVERED, IN_TRANSIT, ...), not FULFILLED/UNFULFILLED.
@@ -196,7 +211,7 @@ export async function getCustomer(accessToken: string): Promise<Customer | null>
         date: new Date(o.processedAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }),
         status,
         tone,
-        statusUrl: typeof o.statusPageUrl === "string" && o.statusPageUrl.startsWith("https://") ? o.statusPageUrl : null,
+        href: orderPath(o.id),
         total: formatPrice(o.totalPrice.amount, o.totalPrice.currencyCode),
         images: (o.lineItems?.edges ?? []).map((e: any) => e.node.image?.url).filter(Boolean),
       };
@@ -212,5 +227,143 @@ export async function getCustomer(accessToken: string): Promise<Customer | null>
       phone: a.phoneNumber ?? null,
       isDefault: a.id === c.defaultAddress?.id,
     })),
+  };
+}
+
+/* ------------------------------------------------------------- one order */
+
+export type OrderStep = { label: string; date: string | null; done: boolean };
+export type OrderLine = { title: string; variant: string | null; quantity: number; total: string; image: string | null; variantId: string | null };
+export type OrderDetail = {
+  number: string; date: string; itemCount: number; status: string; tone: OrderTone; cancelled: boolean;
+  steps: OrderStep[]; expectedDelivery: string | null;
+  tracking: { company: string | null; number: string | null; url: string | null } | null;
+  statusUrl: string | null;
+  lines: OrderLine[];
+  subtotal: string | null; shipping: string; discount: string | null; refunded: string | null; total: string;
+  address: string[]; phone: string | null;
+  payment: { method: string; note: string } | null;
+};
+
+const ORDER_QUERY = `
+  query Order($id: ID!) {
+    order(id: $id) {
+      name processedAt cancelledAt financialStatus fulfillmentStatus statusPageUrl
+      subtotal { amount currencyCode }
+      totalShipping { amount currencyCode }
+      totalRefunded { amount currencyCode }
+      totalPrice { amount currencyCode }
+      shippingAddress { formatted(withName: true) phoneNumber }
+      lineItems(first: 50) { edges { node {
+        title variantTitle quantity variantId
+        totalPrice { amount currencyCode }
+        totalDiscount { amount currencyCode }
+        image { url }
+      } } }
+      fulfillments(first: 10) { edges { node {
+        createdAt estimatedDeliveryAt latestShipmentStatus
+        trackingInformation { company number url }
+        events(first: 50) { edges { node { status happenedAt } } }
+      } } }
+      transactions {
+        kind status type processedAt createdAt
+        typeDetails { name }
+        paymentDetails { ... on CardPaymentDetails { cardBrand last4 } }
+      }
+    }
+  }
+`;
+
+// Timeline stages: 0 placed, 1 packed, 2 shipped, 3 out for delivery, 4 delivered.
+const EVENT_STAGE: Record<string, number> = {
+  LABEL_PRINTED: 1, LABEL_PURCHASED: 1, CONFIRMED: 1, READY_FOR_PICKUP: 1,
+  CARRIER_PICKED_UP: 2, IN_TRANSIT: 2, DELAYED: 2,
+  OUT_FOR_DELIVERY: 3, ATTEMPTED_DELIVERY: 3,
+  DELIVERED: 4, PICKED_UP: 4,
+};
+const ORDER_STAGE: Record<string, number> = {
+  CONFIRMED: 1, READY_FOR_PICKUP: 1,
+  ON_ITS_WAY: 2, IN_TRANSIT: 2, MULTIPLE_SHIPMENTS: 2,
+  OUT_FOR_DELIVERY: 3, ATTEMPTED_TO_DELIVER: 3,
+  DELIVERED: 4, PICKED_UP: 4,
+};
+const STEP_LABELS = ["Order placed", "Packed", "Shipped", "Out for delivery", "Delivered"];
+
+function buildSteps(o: any, fulfillments: any[]): { steps: OrderStep[]; expectedDelivery: string | null } {
+  const firstAt: (string | null)[] = [o.processedAt, null, null, null, null];
+  let stage = ORDER_STAGE[o.fulfillmentStatus] ?? 0;
+  for (const f of fulfillments) {
+    stage = Math.max(stage, 1);
+    if (!firstAt[1] || f.createdAt < firstAt[1]) firstAt[1] = f.createdAt;
+    for (const { node: e } of f.events?.edges ?? []) {
+      const s = EVENT_STAGE[e.status];
+      if (s === undefined) continue;
+      stage = Math.max(stage, s);
+      if (!firstAt[s] || e.happenedAt < firstAt[s]!) firstAt[s] = e.happenedAt;
+    }
+  }
+  const eta = fulfillments.map((f) => f.estimatedDeliveryAt).filter(Boolean).sort().pop() ?? null;
+  return {
+    steps: STEP_LABELS.map((label, i) => ({ label, done: i <= stage, date: i <= stage && firstAt[i] ? formatDate(firstAt[i]!) : null })),
+    expectedDelivery: stage < 4 && eta ? formatDate(eta) : null,
+  };
+}
+
+function describePayment(o: any): { method: string; note: string } | null {
+  const txs: any[] = o.transactions ?? [];
+  const tx = txs.find((t) => t.status === "SUCCESS" && (t.kind === "SALE" || t.kind === "CAPTURE")) ?? txs[0];
+  if (!tx) return null;
+  const card = tx.paymentDetails?.last4 ? `${tx.paymentDetails.cardBrand ?? "Card"} ending ${tx.paymentDetails.last4}` : null;
+  const method = tx.type === "CASH_ON_DELIVERY" ? "Cash on delivery" : card ?? tx.typeDetails?.name ?? "Online payment";
+  const paidAt = tx.processedAt ?? tx.createdAt;
+  const note =
+    o.financialStatus === "PAID" ? `Paid on ${formatDate(paidAt)}`
+    : o.financialStatus === "REFUNDED" ? "Refunded"
+    : o.financialStatus === "PARTIALLY_REFUNDED" ? "Partly refunded"
+    : tx.type === "CASH_ON_DELIVERY" ? "To pay when it arrives"
+    : "Payment pending";
+  return { method, note };
+}
+
+/** One of the logged-in customer's orders, by the numeric part of its Shopify id. Null if not theirs or not found. */
+export async function getOrder(accessToken: string, numericId: string): Promise<OrderDetail | null> {
+  if (!/^\d+$/.test(numericId)) return null;
+  const data = await customerAccountFetch<{ order: any }>(accessToken, ORDER_QUERY, { id: `${ORDER_GID}${numericId}` });
+  const o = data?.order;
+  if (!o) return null;
+
+  const lineNodes: any[] = (o.lineItems?.edges ?? []).map((e: any) => e.node);
+  const fulfillments: any[] = (o.fulfillments?.edges ?? []).map((e: any) => e.node);
+  const currency = o.totalPrice.currencyCode;
+  const discount = lineNodes.reduce((sum, l) => sum + Number(l.totalDiscount?.amount ?? 0), 0);
+  const tracking = fulfillments.flatMap((f) => f.trackingInformation ?? []).find((t: any) => t.number || t.company) ?? null;
+  const [status, tone] = humanStatus(o);
+  const { steps, expectedDelivery } = buildSteps(o, fulfillments);
+
+  return {
+    number: o.name,
+    date: formatDate(o.processedAt),
+    itemCount: lineNodes.reduce((n, l) => n + l.quantity, 0),
+    status, tone,
+    cancelled: Boolean(o.cancelledAt),
+    steps, expectedDelivery,
+    tracking: tracking ? { company: tracking.company ?? null, number: tracking.number ?? null, url: httpsOrNull(tracking.url) } : null,
+    statusUrl: httpsOrNull(o.statusPageUrl),
+    lines: lineNodes.map((l) => ({
+      title: l.title,
+      variant: l.variantTitle && l.variantTitle !== "Default Title" ? l.variantTitle : null,
+      quantity: l.quantity,
+      total: l.totalPrice ? formatPrice(l.totalPrice.amount, l.totalPrice.currencyCode) : "",
+      image: l.image?.url ?? null,
+      variantId: l.variantId ?? null,
+    })),
+    subtotal: o.subtotal ? formatPrice(o.subtotal.amount, o.subtotal.currencyCode) : null,
+    shipping: Number(o.totalShipping.amount) === 0 ? "Free" : formatPrice(o.totalShipping.amount, o.totalShipping.currencyCode),
+    discount: discount > 0 ? `− ${formatPrice(String(discount), currency)}` : null,
+    refunded: Number(o.totalRefunded.amount) > 0 ? `− ${formatPrice(o.totalRefunded.amount, o.totalRefunded.currencyCode)}` : null,
+    total: formatPrice(o.totalPrice.amount, currency),
+    address: o.shippingAddress?.formatted ?? [],
+    phone: o.shippingAddress?.phoneNumber ?? null,
+    payment: describePayment(o),
   };
 }

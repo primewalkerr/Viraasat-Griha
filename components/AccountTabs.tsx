@@ -41,9 +41,7 @@ export default function AccountTabs({ customer }: { customer: Customer }) {
                     </div>
                     <span style={{ fontSize: 18, fontWeight: 600 }}>{o.total}</span>
                   </div>
-                  {o.statusUrl && (
-                    <a className="order-track" href={o.statusUrl} target="_blank" rel="noopener noreferrer">Track order ›</a>
-                  )}
+                  {o.href && <a className="order-track" href={o.href}>View order ›</a>}
                 </div>
               ))
             ) : (

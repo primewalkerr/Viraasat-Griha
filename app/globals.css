@@ -315,6 +315,50 @@ a:hover { color: var(--madder); }
 .order-status { align-self: flex-start; padding: 4px 12px; border: 1px solid var(--indigo); color: var(--indigo); font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; }
 .order-status.delivered { border-color: #2e6b4f; color: #2e6b4f; }
 .order-status.processing { border-color: var(--madder); color: var(--madder); }
+.order-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px; }
+.order-actions { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+.order-panel { background: var(--ivory-card); border: 1px solid var(--line); padding: 28px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; min-width: 0; }
+.order-panel h2 { margin: 0; font-size: 26px; color: var(--indigo); }
+.order-panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.order-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px; }
+.order-note { margin: 0; font-size: 15px; line-height: 1.6; color: var(--muted); }
+.order-note strong { color: var(--ink); font-weight: 600; }
+.order-timeline { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.order-timeline li { display: flex; flex-direction: column; gap: 6px; position: relative; padding-top: 22px; }
+.order-timeline li::before { content: ""; position: absolute; top: 6px; left: 0; right: -12px; height: 2px; background: var(--line); }
+.order-timeline li:last-child::before { right: 0; }
+.order-timeline li.done::before { background: #2e6b4f; }
+.order-timeline .dot { position: absolute; top: 0; left: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--ivory-card); border: 2px solid var(--line); box-sizing: border-box; }
+.order-timeline li.done .dot { background: #2e6b4f; border-color: #2e6b4f; }
+.order-timeline .label { font-size: 15px; font-weight: 600; color: var(--ink); }
+.order-timeline li:not(.done) .label { color: var(--muted); font-weight: 500; }
+.order-timeline .when { font-size: 13px; color: var(--muted); }
+.order-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.order-lines li { display: flex; align-items: center; gap: 16px; padding: 16px 0; border-top: 1px solid var(--line); }
+.order-lines li:first-child { border-top: 0; padding-top: 0; }
+.order-lines img, .order-lines .photo-missing { width: 72px; height: 72px; flex: 0 0 72px; object-fit: cover; border: 1px solid var(--line); }
+.order-lines .info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.order-lines .nm { font-size: 17px; font-weight: 600; color: var(--indigo); }
+.order-lines .sub { font-size: 14px; color: var(--muted); }
+.order-lines .price { font-size: 17px; font-weight: 600; white-space: nowrap; }
+.order-sum { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.order-sum div { display: flex; justify-content: space-between; gap: 12px; font-size: 16px; }
+.order-sum dt { color: var(--muted); }
+.order-sum dd { margin: 0; font-variant-numeric: tabular-nums; }
+.order-sum .total { padding-top: 12px; border-top: 1px solid var(--line); font-weight: 700; font-size: 18px; }
+.order-sum .total dt { color: var(--ink); }
+.order-address { margin: 0; display: flex; flex-direction: column; gap: 4px; font-size: 16px; line-height: 1.5; }
+.order-address .muted { color: var(--muted); font-size: 14px; }
+@media (max-width: 900px) {
+  .order-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .order-timeline { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .order-timeline li { padding: 0 0 18px 28px; }
+  .order-timeline li::before { top: 14px; bottom: 0; left: 6px; right: auto; width: 2px; height: auto; }
+  .order-timeline li:last-child::before { display: none; }
+  .order-panel { padding: 20px; }
+}
 .bag-notice { margin: 0; padding: 12px 16px; border: 1px solid var(--madder); color: var(--madder); font-size: 15px; line-height: 1.5; }
 .order-status.cancelled { border-color: var(--line); color: var(--muted); }
 .order-card .order-track { align-self: flex-start; font-size: 14px; font-weight: 600; color: var(--indigo); }

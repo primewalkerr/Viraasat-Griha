@@ -41,6 +41,22 @@ export async function addToBag(formData: FormData) {
   redirect(stockLimited ? "/bag?notice=stock" : "/bag");
 }
 
+/** Adds every item of a past order back to the bag (form fields: repeated `variantId` + `quantity` pairs). */
+export async function buyAgain(formData: FormData) {
+  const ids = formData.getAll("variantId").map(String).filter((id) => id.startsWith("gid://shopify/ProductVariant/"));
+  const qtys = formData.getAll("quantity").map((q) => Math.max(1, Number(q) || 1));
+  let cartId = await getCartId();
+  let stockLimited = false;
+  for (const [i, variantId] of ids.entries()) {
+    const cart = (cartId ? await addCartLine(cartId, variantId, qtys[i] ?? 1) : null) ?? (await createCart(variantId, qtys[i] ?? 1));
+    if (!cart) { stockLimited = true; continue; }
+    if (cart.id !== cartId) { cartId = cart.id; await setCartId(cart.id); }
+    stockLimited ||= cart.stockLimited;
+  }
+  revalidatePath("/", "layout");
+  redirect(stockLimited ? "/bag?notice=stock" : "/bag");
+}
+
 export async function updateBagLine(formData: FormData) {
   const lineId = String(formData.get("lineId") ?? "");
   const quantity = Math.max(1, Number(formData.get("quantity") ?? 1));
