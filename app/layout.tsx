@@ -19,16 +19,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${display.variable} ${body.variable} ${hindi.variable}`}>
       <body>
-        {config.preview && (
-          <div className="preview-bar" role="status">
-            Preview: drafts, unchecked text and media without permission are shown and labelled. Set VG_PREVIEW=0 for the live view.
-          </div>
-        )}
         <div className="page">
           <Header />
           {children}
           <Footer />
         </div>
+        {config.preview && (
+          <div className="preview-bar" role="status">
+            Preview: drafts, unchecked text and media without permission are shown and labelled. Set VG_PREVIEW=0 for the live view.
+          </div>
+        )}
       </body>
     </html>
   );
