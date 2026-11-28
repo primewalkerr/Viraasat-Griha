@@ -26,12 +26,20 @@ export default function CraftMap({ cities }: { cities: CityCard[] }) {
 
   useEffect(() => {
     if (pins.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = setInterval(() => { if (!paused.current) setActive((a) => (a + 1) % pins.length); }, 5000);
+    const ms = window.matchMedia("(max-width: 600px)").matches ? 2500 : 5000;
+    const t = setInterval(() => { if (!paused.current) setActive((a) => (a + 1) % pins.length); }, ms);
     return () => clearInterval(t);
   }, [pins.length]);
 
   if (!pins.length) return null;
   const sel = pins[active % pins.length];
+  // Phone: the selected city's card floats beside its pin, on whichever side has room, kept inside the map.
+  const cx = ((sel.mapX! + 336 - 340) / 620) * 100;
+  const cy = ((sel.mapY! - 10) / 680) * 100;
+  const floatPos = {
+    left: cx < 50 ? `calc(${cx}% + 22px)` : `calc(${cx}% - 142px)`,
+    top: `clamp(8px, calc(${cy}% - 60px), calc(100% - 133px))`,
+  };
   const hold = () => { paused.current = true; };
   const release = () => { paused.current = false; };
 
@@ -98,6 +106,13 @@ export default function CraftMap({ cities }: { cities: CityCard[] }) {
             <span className="view">View city →</span>
           </Link>
         ))}
+
+        <Link href={`/city/${sel.slug}`} className="pin-float" style={floatPos} aria-label={`Open ${sel.name} city page`}>
+          <Photo media={sel.photo} alt="" label="" />
+          <span className="name">{sel.name}</span>
+          <span className="sub">{subline(sel)}</span>
+          <span className="view">View city →</span>
+        </Link>
       </div>
 
       <Link href={`/city/${sel.slug}`} className="sel-card">

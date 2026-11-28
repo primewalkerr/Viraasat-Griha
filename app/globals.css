@@ -105,12 +105,14 @@ a:hover { color: var(--madder); }
 .footer-base a { color: var(--muted); }
 .footer-name { font-size: 34px; }
 .footer-blurb { font-size: 16px; max-width: 380px; }
+.footer-mark { display: flex; align-items: center; gap: 12px; }
 /* Phone footer: brand on top, link groups two to a row. */
 @media (max-width: 600px) {
   .site-footer { padding: 40px var(--gutter) 24px; gap: 32px; }
   .footer-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; }
   .footer-brand { grid-column: 1 / -1; gap: 10px; }
-  .footer-brand img { display: none; }
+  .footer-mark { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .footer-mark img { width: 56px; height: 56px; }
   .footer-name { font-size: 28px; }
   .footer-blurb { font-size: 15px; line-height: 1.7; margin: 0; }
   .footer-col { gap: 10px; }
@@ -141,7 +143,9 @@ a:hover { color: var(--madder); }
   background: rgba(20, 26, 50, .55); border: 1px solid rgba(241, 236, 224, .4); color: var(--ivory); cursor: pointer;
 }
 .video-sound:hover { background: rgba(20, 26, 50, .75); }
+.hero-seal { display: none; }
 @media (max-width: 600px) {
+  .hero-seal { display: block; width: 84px; height: 84px; flex: none; filter: drop-shadow(0 4px 14px rgba(0, 0, 0, .45)); }
   .hero { min-height: 560px; padding: 64px var(--gutter) 56px; gap: 14px; }
   .hero-eyebrow { font-size: 12px; letter-spacing: 3px; }
   .hero-title { font-size: 56px; letter-spacing: 3px; }
@@ -171,20 +175,26 @@ a:hover { color: var(--madder); }
 .best-card .place { font-size: 14px; color: var(--muted); }
 .best-card .price { margin-top: 6px; font-size: 16px; font-weight: 600; color: var(--madder); }
 .best-viewall { min-height: 48px; font-size: 15px; }
-.best-arrow.mini { display: none; }
+/* Phone ("Mobile home prototype"): a mini carousel, one enlarged 112px card centred with faded neighbours. */
+.best-mini { position: relative; height: 312px; overflow: hidden; touch-action: pan-y; }
+.best-mini .best-card { width: 112px; box-sizing: border-box; }
+.best-mini .best-card .img { height: 150px; }
+.best-mini .best-card .body { padding: 10px 8px 12px; gap: 2px; }
+.best-mini .best-card .craft { font-size: 17px; }
+.best-mini .best-card .price { margin-top: 3px; font-size: 12px; color: var(--ink); }
+.best-mini-arrow {
+  position: absolute; top: 100px; z-index: 5; width: 30px; height: 30px; padding: 0; border-radius: 50%;
+  border: 1px solid var(--indigo); background: var(--ivory-card); color: var(--indigo); cursor: pointer;
+  display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(36, 31, 26, .2);
+}
+.best-mini-arrow::after { content: ""; position: absolute; inset: -7px; } /* 44px tap target around the 30px circle */
+.best-mini-arrow.prev { left: 6px; }
+.best-mini-arrow.next { right: 6px; }
 @media (max-width: 600px) {
-  .best { padding: 40px 0; gap: 20px; }
+  .best { padding: 56px 0; gap: 20px; }
   .best-head { flex-wrap: nowrap; }
   .best-head h2 { font-size: 28px; }
   .best-viewall { flex: none; min-height: 40px; padding: 0 16px; font-size: 14px; letter-spacing: 0; }
-  .best-viewport { padding: 0; }
-  .best-track.static { margin-left: 0; padding: 8px var(--gutter) 12px; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; width: 100%; box-sizing: border-box; -webkit-overflow-scrolling: touch; }
-  .best-track.static .best-card { flex-basis: 240px; scroll-snap-align: start; }
-  .best-card .img { height: 300px; }
-  .best-card .craft { font-size: 24px; }
-  .best-viewport .best-arrow.mini { display: flex; top: 158px; margin-top: 0; width: 40px; height: 40px; box-shadow: 0 6px 16px rgba(36, 31, 26, .2); }
-  .best-arrow.mini.prev { left: 6px; }
-  .best-arrow.mini.next { right: 6px; }
 }
 
 /* ------------------------------------------------------------------ map */
@@ -230,6 +240,25 @@ a:hover { color: var(--madder); }
   .sel-card { display: flex; }
 }
 
+.pin-float { display: none; }
+/* Phone ("Mobile home prototype"): double frame, small cartouche, and the city card floating on the map. */
+@media (max-width: 600px) {
+  .map-box { border-color: var(--map-ink); }
+  .map-box::after { content: ""; position: absolute; inset: 5px; border: 1px solid var(--rule); pointer-events: none; }
+  .map-box .cartouche { display: block; left: 12px; top: 12px; z-index: 2; padding: 3px 10px; font-size: 12px; letter-spacing: 2px; background: var(--parchment); border-color: var(--map-ink); }
+  .map-box .cartouche .hindi { font-size: 10px; letter-spacing: 0; }
+  .sel-card { display: none; }
+  .pin-float {
+    position: absolute; z-index: 6; width: 120px; display: flex; flex-direction: column; background: var(--ivory-card);
+    border: 1px solid var(--indigo); text-decoration: none; color: var(--ink); box-shadow: 0 8px 18px rgba(36, 31, 26, .28);
+    transition: left .8s cubic-bezier(.45, 0, .25, 1), top .8s cubic-bezier(.45, 0, .25, 1);
+  }
+  .pin-float img, .pin-float .photo-missing { width: 100%; height: 54px; object-fit: cover; display: block; font-size: 12px; }
+  .pin-float .name { padding: 6px 8px 0; font-family: var(--display); font-size: 18px; font-weight: 600; line-height: 1.1; color: var(--indigo); }
+  .pin-float .sub { padding: 1px 8px 0; font-size: 10px; line-height: 1.3; color: var(--muted); }
+  .pin-float .view { padding: 3px 8px 8px; margin: 0; font-size: 11px; }
+}
+
 /* ---------------------------------------------------------- city cards */
 .regions { padding: 96px var(--gutter); background: var(--ivory-band); display: flex; flex-direction: column; gap: 40px; }
 .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 32px; }
@@ -242,17 +271,18 @@ a:hover { color: var(--madder); }
 .city-card .name .hindi { font-size: 14px; color: var(--muted); }
 .city-card .line { font-size: 15px; color: var(--muted); }
 .regions-title { text-align: center; }
-/* Phone: Featured Regions as a two-column grid of compact cards. */
+/* Phone: Featured Regions as a three-column grid of small cards, Hindi name on its own line. */
 @media (max-width: 600px) {
-  .regions { padding: 40px var(--gutter); gap: 20px; }
+  .regions { padding: 56px var(--gutter); gap: 24px; }
   .regions-title { text-align: left; font-size: 36px; line-height: 1.05; }
-  .regions .grid-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .city-card .img { height: 130px; }
-  .city-card .body { padding: 12px 14px 16px; gap: 3px; }
-  .city-card .name { font-size: 24px; line-height: 1.1; }
-  .city-card .name .hindi { display: none; }
-  .city-card .line { font-size: 12px; line-height: 1.4; }
-  .map-sec { padding: 40px var(--gutter); gap: 16px; }
+  .regions .grid-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; }
+  .city-card .img { height: 104px; }
+  .city-card .body { padding: 10px 8px 12px; gap: 3px; }
+  .city-card .name { display: flex; flex-direction: column; gap: 3px; font-size: 18px; line-height: 1.1; overflow-wrap: anywhere; }
+  .city-card .name .hindi { font-size: 11px; line-height: 1.3; }
+  .city-card .line { font-size: 11px; line-height: 1.4; }
+  .city-card .tag { font-size: 9px; letter-spacing: 1px; padding: 2px 5px; }
+  .map-sec { padding: 56px var(--gutter); gap: 20px; }
   .map-head h2 { font-size: 36px; line-height: 1.05; }
 }
 

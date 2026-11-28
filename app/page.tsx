@@ -19,6 +19,7 @@ export default async function HomePage() {
       <section className="hero" aria-labelledby="hero-h">
         {film && <HeroVideo src={film.src} poster={film.poster ?? undefined} />}
         <div className="hero-shade" />
+        <img src="/logo.svg" alt="" width={84} height={84} className="hero-seal" />
         <p className="hero-eyebrow">{brand.eyebrow}</p>
         <h1 id="hero-h" className="hero-title">{brand.name}</h1>
         <p className="hero-hi" lang="hi">{brand.nameHi}</p>

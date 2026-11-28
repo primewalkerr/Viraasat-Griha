@@ -6,7 +6,7 @@ export default function Footer() {
     <footer className="site-footer">
       <div className="footer-cols">
         <div className="footer-brand">
-          <span style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <span className="footer-mark">
             <img src="/logo.svg" alt="" width={44} height={44} />
             <span className="logo-text">
               <span className="logo-en footer-name">{brand.name}</span>
