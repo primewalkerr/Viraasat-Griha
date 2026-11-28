@@ -256,31 +256,31 @@ a:hover { color: var(--madder); }
   .map-box::after { content: ""; position: absolute; inset: 5px; border: 1px solid var(--rule); pointer-events: none; }
   .map-compact { display: none; }
   .map-phone { display: block; }
-  .map-box .pin { top: calc(var(--py) * 1% - 13px); transition: transform 1.4s cubic-bezier(.45, 0, .25, 1), box-shadow 1.4s ease, background .6s ease, filter .4s ease; }
+  .map-box .pin { top: calc(var(--py) * 1% - 13px); transition: transform 2.4s cubic-bezier(.45, 0, .25, 1), box-shadow 2.4s ease, background .6s ease, filter .4s ease; }
   .map-box .cartouche {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; left: 10px; top: 10px; z-index: 5;
-    height: 46px; box-sizing: border-box; padding: 0 12px; font-size: 11px; letter-spacing: 1.5px; line-height: 1.1;
+    width: 164px; height: 46px; box-sizing: border-box; padding: 0 12px; font-size: 11px; letter-spacing: 1.5px; line-height: 1.1;
     background: var(--parchment); border-color: var(--map-ink);
   }
   .map-box .cartouche .hindi { font-size: 10px; letter-spacing: 0; font-weight: 400; }
   .sel-card { display: none; }
   .map-cardbar {
-    display: block; flex: 1 1 100%; max-width: 520px; width: 100%; margin: -20px auto 0; box-sizing: border-box; padding: 10px;
+    display: block; flex: 1 1 100%; max-width: 520px; width: 100%; margin: -20px auto 0; box-sizing: border-box; padding: 10px 5px;
     background: var(--parchment); border: 1px solid var(--map-ink); border-top: 1px solid var(--rule);
   }
-  .flip-stage { position: relative; height: 60px; perspective: 600px; }
+  .flip-stage { position: relative; height: 76px; perspective: 600px; }
   .flip-card {
     position: absolute; inset: 0; box-sizing: border-box; overflow: hidden; display: flex; align-items: stretch;
     background: var(--ivory-card); border: 1px solid var(--indigo); text-decoration: none; color: var(--ink);
     box-shadow: 0 8px 18px rgba(36, 31, 26, .28); backface-visibility: hidden;
     transform: rotateX(-90deg); opacity: 0; pointer-events: none; z-index: 1;
-    transition: transform 1s cubic-bezier(.45, 0, .25, 1), opacity .8s ease;
+    transition: transform 1.5s cubic-bezier(.45, 0, .25, 1), opacity 1.2s ease;
   }
-  .flip-card.on { transform: none; opacity: 1; pointer-events: auto; z-index: 2; transition: transform 1.2s cubic-bezier(.45, 0, .25, 1) .5s, opacity 1.2s ease .5s; }
-  .flip-card img, .flip-card .photo-missing { width: 58px; height: 58px; flex: none; object-fit: cover; display: block; font-size: 10px; }
+  .flip-card.on { transform: none; opacity: 1; pointer-events: auto; z-index: 2; transition: transform 1.5s cubic-bezier(.45, 0, .25, 1) 1.5s, opacity 1.5s ease 1.5s; }
+  .flip-card img, .flip-card .photo-missing { width: 74px; height: 74px; flex: none; object-fit: cover; display: block; font-size: 10px; }
   .flip-card .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 4px 12px; }
-  .flip-card .name { font-family: var(--display); font-size: 18px; font-weight: 600; line-height: 1.15; color: var(--indigo); }
-  .flip-card .sub { font-size: 10px; line-height: 1.4; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .flip-card .name { font-family: var(--display); font-size: 21px; font-weight: 600; line-height: 1.15; color: var(--indigo); }
+  .flip-card .sub { font-size: 11px; line-height: 1.4; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .flip-card .go { flex: none; align-self: center; margin: 0 12px 0 8px; padding: 7px 11px; border: 1px solid var(--madder); font-size: 11px; line-height: 1; font-weight: 600; color: var(--madder); white-space: nowrap; }
 }
 
