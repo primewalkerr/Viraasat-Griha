@@ -259,7 +259,15 @@ export type CartLine = {
   handle: string; image: string | null; price: string; lineTotal: string;
 };
 
-export type Cart = { id: string; checkoutUrl: string; totalQuantity: number; subtotal: string; total: string; lines: CartLine[] };
+/** `stockLimited`: Shopify added fewer than asked (or none) because there isn't enough stock. */
+export type Cart = { id: string; checkoutUrl: string; totalQuantity: number; subtotal: string; total: string; lines: CartLine[]; stockLimited: boolean };
+
+type CartWarning = { code: string; message: string };
+const STOCK_WARNINGS = new Set(["MERCHANDISE_NOT_ENOUGH_STOCK", "MERCHANDISE_OUT_OF_STOCK"]);
+
+function withWarnings(cart: Cart, warnings: CartWarning[] | undefined): Cart {
+  return { ...cart, stockLimited: (warnings ?? []).some((w) => STOCK_WARNINGS.has(w.code)) };
+}
 
 type CartNode = {
   id: string; checkoutUrl: string; totalQuantity: number;
@@ -272,7 +280,7 @@ type CartNode = {
 
 function toCart(c: CartNode): Cart {
   return {
-    id: c.id, checkoutUrl: c.checkoutUrl, totalQuantity: c.totalQuantity,
+    id: c.id, checkoutUrl: c.checkoutUrl, totalQuantity: c.totalQuantity, stockLimited: false,
     subtotal: formatPrice(c.cost.subtotalAmount.amount, c.cost.subtotalAmount.currencyCode),
     total: formatPrice(c.cost.totalAmount.amount, c.cost.totalAmount.currencyCode),
     lines: c.lines.edges.map(({ node: l }) => ({
@@ -297,12 +305,12 @@ const CART_FIELDS = `
 `;
 
 export async function createCart(variantId: string, quantity = 1): Promise<Cart | null> {
-  const data = await storefrontFetch<{ cartCreate: { cart: CartNode | null; userErrors: { message: string }[] } }>(
-    `mutation CartCreate($lines: [CartLineInput!]) { cartCreate(input: { lines: $lines }) { cart { ${CART_FIELDS} } userErrors { field message } } }`,
+  const data = await storefrontFetch<{ cartCreate: { cart: CartNode | null; userErrors: { message: string }[]; warnings: CartWarning[] } }>(
+    `mutation CartCreate($lines: [CartLineInput!]) { cartCreate(input: { lines: $lines }) { cart { ${CART_FIELDS} } userErrors { field message } warnings { code message } } }`,
     { lines: [{ merchandiseId: variantId, quantity }] },
   );
   if (data?.cartCreate.userErrors.length) console.error("Shopify cartCreate:", data.cartCreate.userErrors);
-  return data?.cartCreate.cart ? toCart(data.cartCreate.cart) : null;
+  return data?.cartCreate.cart ? withWarnings(toCart(data.cartCreate.cart), data.cartCreate.warnings) : null;
 }
 
 export async function getCart(cartId: string): Promise<Cart | null> {
@@ -311,21 +319,21 @@ export async function getCart(cartId: string): Promise<Cart | null> {
 }
 
 export async function addCartLine(cartId: string, variantId: string, quantity = 1): Promise<Cart | null> {
-  const data = await storefrontFetch<{ cartLinesAdd: { cart: CartNode | null; userErrors: { message: string }[] } }>(
-    `mutation CartLinesAdd($cartId: ID!, $lines: [CartLineInput!]!) { cartLinesAdd(cartId: $cartId, lines: $lines) { cart { ${CART_FIELDS} } userErrors { field message } } }`,
+  const data = await storefrontFetch<{ cartLinesAdd: { cart: CartNode | null; userErrors: { message: string }[]; warnings: CartWarning[] } }>(
+    `mutation CartLinesAdd($cartId: ID!, $lines: [CartLineInput!]!) { cartLinesAdd(cartId: $cartId, lines: $lines) { cart { ${CART_FIELDS} } userErrors { field message } warnings { code message } } }`,
     { cartId, lines: [{ merchandiseId: variantId, quantity }] },
   );
   if (data?.cartLinesAdd.userErrors.length) console.error("Shopify cartLinesAdd:", data.cartLinesAdd.userErrors);
-  return data?.cartLinesAdd.cart ? toCart(data.cartLinesAdd.cart) : null;
+  return data?.cartLinesAdd.cart ? withWarnings(toCart(data.cartLinesAdd.cart), data.cartLinesAdd.warnings) : null;
 }
 
 export async function updateCartLine(cartId: string, lineId: string, quantity: number): Promise<Cart | null> {
-  const data = await storefrontFetch<{ cartLinesUpdate: { cart: CartNode | null; userErrors: { message: string }[] } }>(
-    `mutation CartLinesUpdate($cartId: ID!, $lines: [CartLineUpdateInput!]!) { cartLinesUpdate(cartId: $cartId, lines: $lines) { cart { ${CART_FIELDS} } userErrors { field message } } }`,
+  const data = await storefrontFetch<{ cartLinesUpdate: { cart: CartNode | null; userErrors: { message: string }[]; warnings: CartWarning[] } }>(
+    `mutation CartLinesUpdate($cartId: ID!, $lines: [CartLineUpdateInput!]!) { cartLinesUpdate(cartId: $cartId, lines: $lines) { cart { ${CART_FIELDS} } userErrors { field message } warnings { code message } } }`,
     { cartId, lines: [{ id: lineId, quantity }] },
   );
   if (data?.cartLinesUpdate.userErrors.length) console.error("Shopify cartLinesUpdate:", data.cartLinesUpdate.userErrors);
-  return data?.cartLinesUpdate.cart ? toCart(data.cartLinesUpdate.cart) : null;
+  return data?.cartLinesUpdate.cart ? withWarnings(toCart(data.cartLinesUpdate.cart), data.cartLinesUpdate.warnings) : null;
 }
 
 export async function removeCartLine(cartId: string, lineId: string): Promise<Cart | null> {

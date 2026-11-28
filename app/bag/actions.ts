@@ -29,23 +29,25 @@ export async function addToBag(formData: FormData) {
     const product = productSlug ? await getShopifyProduct(productSlug) : null;
     variantId = product?.variantId ?? "";
   }
+  let stockLimited = false;
   if (variantId) {
     const cartId = await getCartId();
     const cart = cartId ? await addCartLine(cartId, variantId, quantity) : null;
     const resolved = cart ?? (await createCart(variantId, quantity));
     if (resolved && resolved.id !== cartId) await setCartId(resolved.id);
+    stockLimited = resolved?.stockLimited ?? false;
   }
   revalidatePath("/", "layout"); // the header's bag-count badge lives in the root layout
-  redirect("/bag");
+  redirect(stockLimited ? "/bag?notice=stock" : "/bag");
 }
 
 export async function updateBagLine(formData: FormData) {
   const lineId = String(formData.get("lineId") ?? "");
   const quantity = Math.max(1, Number(formData.get("quantity") ?? 1));
   const cartId = await getCartId();
-  if (cartId && lineId) await updateCartLine(cartId, lineId, quantity);
+  const cart = cartId && lineId ? await updateCartLine(cartId, lineId, quantity) : null;
   revalidatePath("/", "layout");
-  redirect("/bag");
+  redirect(cart?.stockLimited ? "/bag?notice=stock" : "/bag");
 }
 
 export async function removeBagLine(formData: FormData) {

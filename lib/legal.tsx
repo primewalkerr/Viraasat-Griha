@@ -11,7 +11,7 @@ export const shipping: LegalDoc = {
   sections: [
     { heading: "Where we deliver", body: <>We deliver across India to [list of serviceable PIN codes or “all PIN codes we can reach”]. International delivery is [not available yet / available to listed countries].</> },
     { heading: "Delivery time", body: <>Orders are packed within [number] working days and usually arrive in [range] working days after dispatch. Made-to-order pieces can take [range] weeks and the product page says so.</> },
-    { heading: "Shipping charges", body: <>Shipping is [free above ₹ amount / a flat ₹ amount / calculated at checkout]. The exact charge is shown before you pay.</> },
+    { heading: "Shipping charges", body: <>Delivery is free on every order, anywhere in India. There is nothing extra to pay at checkout.</> },
     { heading: "Packaging", body: <>Every piece is wrapped and boxed by hand. Fragile items such as ceramics get extra protection.</> },
     { heading: "Tracking your order", body: <>Once your order ships we email you the courier name and tracking number. You can also see the status under My account, in your orders.</> },
     { heading: "Returns and exchanges", body: <>You can return an unused piece within [number] days of delivery. Custom or made-to-order items [can / cannot] be returned. Start a return by writing to [support email].</> },

@@ -7,7 +7,8 @@ import { removeBagLine, updateBagLine } from "./actions";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Bag" };
 
-export default async function BagPage() {
+export default async function BagPage({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
+  const { notice } = await searchParams;
   const cartId = (await cookies()).get("vg_cart_id")?.value;
   const cart = cartId ? await getCart(cartId) : null;
   const lines = cart?.lines ?? [];
@@ -23,6 +24,14 @@ export default async function BagPage() {
           </span>
         )}
       </div>
+
+      {notice === "stock" && (
+        <p className="bag-notice" role="status">
+          {empty
+            ? "Sorry, that piece has just sold out."
+            : "We don't have that many in stock, so your bag holds as many as are available. Most pieces here are one of a kind."}
+        </p>
+      )}
 
       {empty ? (
         <div className="bag-empty">
@@ -69,11 +78,11 @@ export default async function BagPage() {
           <aside className="bag-summary">
             <h2 className="display h2s">Order summary</h2>
             <div className="row"><span>Subtotal ({cart!.totalQuantity} {cart!.totalQuantity === 1 ? "item" : "items"})</span><span>{cart!.subtotal}</span></div>
-            <div className="row"><span>Shipping</span><span>At checkout</span></div>
+            <div className="row"><span>Delivery</span><span>Free</span></div>
             <div className="row"><span>Taxes (GST)</span><span>Included</span></div>
             <div className="row total"><span>Total</span><span>{cart!.total}</span></div>
             <a className="btn" href={cart!.checkoutUrl}>Proceed to checkout</a>
-            <span className="note">Shipping is added at checkout. You can check out as a guest, no account needed.</span>
+            <span className="note">Free delivery across India. You can check out as a guest, no account needed.</span>
           </aside>
         </div>
       )}
