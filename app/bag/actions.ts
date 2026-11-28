@@ -38,7 +38,10 @@ export async function addToBag(formData: FormData) {
     stockLimited = resolved?.stockLimited ?? false;
   }
   revalidatePath("/", "layout"); // the header's bag-count badge lives in the root layout
-  redirect(stockLimited ? "/bag?notice=stock" : "/bag");
+  // The product page asks to come back to itself (it then shows "Added to your bag"); only its own path is accepted.
+  const returnTo = String(formData.get("returnTo") ?? "");
+  const back = /^\/product\/[a-z0-9-]+$/.test(returnTo) ? returnTo : null;
+  redirect(stockLimited ? "/bag?notice=stock" : back ? `${back}?added=${quantity}` : "/bag");
 }
 
 /** Adds every item of a past order back to the bag (form fields: repeated `variantId` + `quantity` pairs). */

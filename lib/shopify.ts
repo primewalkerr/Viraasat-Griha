@@ -164,6 +164,78 @@ export async function getShopifyProductDetail(handle: string): Promise<ShopifyPr
   return data?.productByHandle ? toProductDetail(data.productByHandle) : null;
 }
 
+/* Product-page extras, fetched separately from PRODUCT_DETAIL so that a field the storefront token may not be allowed
+   to read (tags, metafields) can never take the product page down: each query fails soft to null. */
+
+export type ProductExtras = { tags: string[]; collectionHandles: string[]; weight: string | null };
+export type ProductNotes = { maker: string | null; details: string | null; care: string | null; packedSize: string | null };
+
+const PRODUCT_EXTRAS = `
+  query ProductExtras($handle: String!) {
+    product(handle: $handle) {
+      tags
+      collections(first: 10) { edges { node { handle } } }
+      variants(first: 1) { edges { node { weight weightUnit } } }
+    }
+  }
+`;
+
+const PRODUCT_NOTES = `
+  query ProductNotes($handle: String!) {
+    product(handle: $handle) {
+      maker: metafield(namespace: "custom", key: "maker") { value }
+      details: metafield(namespace: "custom", key: "details") { value }
+      care: metafield(namespace: "custom", key: "care") { value }
+      packedLength: metafield(namespace: "shipping", key: "length") { value }
+      packedWidth: metafield(namespace: "shipping", key: "width") { value }
+      packedHeight: metafield(namespace: "shipping", key: "height") { value }
+    }
+  }
+`;
+
+const WEIGHT_UNITS: Record<string, string> = { GRAMS: "g", KILOGRAMS: "kg", POUNDS: "lb", OUNCES: "oz" };
+
+export async function getProductExtras(handle: string): Promise<ProductExtras | null> {
+  const data = await storefrontFetch<{ product: {
+    tags: string[]; collections: { edges: { node: { handle: string } }[] };
+    variants: { edges: { node: { weight: number | null; weightUnit: string } }[] };
+  } | null }>(PRODUCT_EXTRAS, { handle });
+  const p = data?.product;
+  if (!p) return null;
+  const v = p.variants.edges[0]?.node;
+  return {
+    tags: p.tags,
+    collectionHandles: p.collections.edges.map((e) => e.node.handle),
+    weight: v?.weight ? `${v.weight.toLocaleString("en-IN")} ${WEIGHT_UNITS[v.weightUnit] ?? v.weightUnit.toLowerCase()}` : null,
+  };
+}
+
+/** A dimension metafield's value is JSON like {"value":30,"unit":"cm"}. */
+function dimension(raw: string | undefined): string | null {
+  if (!raw) return null;
+  try {
+    const d = JSON.parse(raw) as { value: number; unit: string };
+    return typeof d.value === "number" ? `${d.value} ${String(d.unit).toLowerCase()}` : null;
+  } catch { return null; }
+}
+
+export async function getProductNotes(handle: string): Promise<ProductNotes | null> {
+  type V = { value: string } | null;
+  const data = await storefrontFetch<{ product: Record<string, V> | null }>(PRODUCT_NOTES, { handle });
+  const p = data?.product;
+  if (!p) return null;
+  const dims = [p.packedLength, p.packedWidth, p.packedHeight].map((m) => dimension(m?.value));
+  const allCm = dims.every((d) => d?.endsWith(" cm"));
+  return {
+    maker: p.maker?.value?.trim() || null,
+    details: p.details?.value?.trim() || null,
+    care: p.care?.value?.trim() || null,
+    packedSize: !dims.every(Boolean) ? null
+      : allCm ? dims.map((d) => d!.slice(0, -3)).join(" × ") + " cm"
+      : dims.join(" × "),
+  };
+}
+
 const PRODUCTS_BY_HANDLES = `
   query ProductsByHandles($query: String!) {
     products(first: 50, query: $query) { edges { node { ${PRODUCT_FIELDS} } } }

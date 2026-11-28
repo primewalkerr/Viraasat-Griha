@@ -2,16 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Photo from "@/components/Photo";
-import ProductDetail from "@/components/ProductDetail";
+import ProductDetail, { type ProductOrigin } from "@/components/ProductDetail";
 import WishlistHeart from "@/components/WishlistHeart";
 import { addToBag } from "@/app/bag/actions";
 import { dummyPrice } from "@/lib/content";
-import { getCollectionProducts, getShopifyProduct, getShopifyProductDetail, type ShopifyProduct } from "@/lib/shopify";
-import { getProduct, type ArtCard } from "@/lib/site";
+import {
+  getAllProducts, getCollectionProducts, getProductExtras, getProductNotes, getShopifyProduct, getShopifyProductDetail, type ShopifyProduct,
+} from "@/lib/shopify";
+import { getProduct, listArt, type ArtCard } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ added?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const slug = (await params).slug;
@@ -27,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * slug doesn't match any craft — a single real Shopify product looked up directly by its own handle (what
  * each grid card links to).
  */
-export default async function ProductPage({ params }: Props) {
+export default async function ProductPage({ params, searchParams }: Props) {
   const slug = (await params).slug;
   const a = await getProduct(slug);
 
@@ -38,10 +40,55 @@ export default async function ProductPage({ params }: Props) {
 
   const detail = await getShopifyProductDetail(slug);
   if (!detail) notFound();
+
+  const [extras, notes, arts, catalogue, { added }] = await Promise.all([
+    getProductExtras(slug), getProductNotes(slug), listArt(), getAllProducts(), searchParams,
+  ]);
+  // Where the piece comes from: the craft whose Shopify collection it sits in.
+  const art = extras ? arts.find((x) => x.collectionHandle && extras.collectionHandles.includes(x.collectionHandle)) : undefined;
+  const origin: ProductOrigin | null = art
+    ? { city: art.city, citySlug: art.citySlug, craft: art.craft, craftHref: `/product/${art.productSlug}` }
+    : null;
+  const sameCraft = art?.collectionHandle ? await getCollectionProducts(art.collectionHandle) : [];
+  const seen = new Set([slug]);
+  const related = [...sameCraft, ...catalogue].filter((p) => !seen.has(p.handle) && (seen.add(p.handle), true)).slice(0, 4);
+  const addedQty = Number(added);
+
   return (
-    <main className="main">
-      <ProductDetail product={detail} />
-    </main>
+    <>
+      <nav className="crumbs" aria-label="Breadcrumb">
+        <Link href="/">Home</Link><span aria-hidden="true">/</span>
+        {origin ? (
+          <>
+            <Link href={`/city/${origin.citySlug}`}>{origin.city}</Link><span aria-hidden="true">/</span>
+            <Link href={origin.craftHref}>{origin.craft}</Link><span aria-hidden="true">/</span>
+          </>
+        ) : (
+          <><Link href="/art">All art</Link><span aria-hidden="true">/</span></>
+        )}
+        <span aria-current="page">{detail.title}</span>
+      </nav>
+      <main className="main product-main">
+        <ProductDetail product={detail} origin={origin} extras={extras} notes={notes}
+          addedQty={Number.isInteger(addedQty) && addedQty > 0 && addedQty < 100 ? addedQty : 0} />
+      </main>
+      {related.length > 0 && (
+        <section className="also-like" aria-labelledby="also-h">
+          <h2 id="also-h" className="display h2s">You may also like</h2>
+          <div className="also-grid">
+            {related.map((p) => (
+              <Link key={p.handle} href={`/product/${p.handle}`} className="card also-card">
+                <div className="img">{p.image ? <img src={p.image} alt={p.title} className="ph" /> : <div className="photo-missing" />}</div>
+                <div className="body">
+                  <span className="nm">{p.title}</span>
+                  <span className="price">{p.price}</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+    </>
   );
 }
 
