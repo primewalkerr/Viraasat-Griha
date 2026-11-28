@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Media } from "@/lib/site";
 
@@ -25,7 +26,8 @@ export default function CityHero({ slides, eyebrow, name, nameHi, tagline }: {
           loading={i === 0 ? "eager" : "lazy"} />
       ))}
       <div className="shade" />
-      <div className="copy">
+      <Link href="/#map" className="hero-back">← Map</Link>
+      <div className={"copy" + (n > 1 ? " has-dots" : "")}>
         <p className="hero-eyebrow">{eyebrow}</p>
         <h1 id="city-h">{name}</h1>
         {nameHi && <p className="hero-hi" lang="hi">{nameHi}</p>}

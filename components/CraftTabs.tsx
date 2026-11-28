@@ -156,6 +156,7 @@ export default function CraftTabs({ cityName, crafts, items, preview }: {
             ))}
           </div>
         )}
+        <Link href="/art" className="shop-view-all shop-view-all-end">View the whole collection →</Link>
       </section>
 
       {cur.videos.length > 0 && (

@@ -57,13 +57,18 @@ export default async function CityPageRoute({ params }: Props) {
               {stores.map((s) => {
                 const inner = (
                   <>
-                    <span className="nm">{s.name}</span>
-                    {s.rating != null ? (
-                      <span className="rating"><span style={{ color: "var(--madder)" }} aria-hidden="true">★</span> {s.rating.toFixed(1)}{" "}
-                        {s.ratingCount != null && <span className="n">({s.ratingCount} Google reviews)</span>}</span>
-                    ) : <span className="addr">No Google rating yet</span>}
-                    {s.address && <span className="addr">{s.address}</span>}
-                    {config.preview && !s.verified && <span><span className="tag tag-warn">not verified</span></span>}
+                    {/* Phone layout only: a decorative craft photo, as the design shows; shops have no photos of their own yet. */}
+                    {city.photo && <img className="store-thumb" src={city.photo.src} alt="" loading="lazy" />}
+                    <span className="store-body">
+                      <span className="nm">{s.name}</span>
+                      {s.rating != null ? (
+                        <span className="rating"><span style={{ color: "var(--madder)" }} aria-hidden="true">★</span> {s.rating.toFixed(1)}{" "}
+                          {s.ratingCount != null && <span className="n">({s.ratingCount} Google reviews)</span>}</span>
+                      ) : <span className="addr">No Google rating yet</span>}
+                      {s.address && <span className="addr">{s.address}</span>}
+                      {s.link && <span className="go">Open in Google Maps →</span>}
+                      {config.preview && !s.verified && <span><span className="tag tag-warn">not verified</span></span>}
+                    </span>
                   </>
                 );
                 return s.link ? (

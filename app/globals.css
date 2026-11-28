@@ -596,7 +596,6 @@ a:hover { color: var(--madder); }
 .slide-ctl .dot span { display: block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid #f1ece0; }
 .slide-ctl .dot[aria-current="true"] span { background: #f1ece0; }
 .credit-chip { position: absolute; right: var(--gutter); bottom: 32px; font-size: 12px; color: #f1ece0; background: rgba(20, 26, 50, .5); padding: 4px 10px; }
-@media (max-width: 600px) { .city-hero { min-height: 520px; padding: 72px var(--gutter) 96px; } .credit-chip { right: 12px; bottom: 84px; } }
 
 .story { display: flex; flex-wrap: wrap; align-items: stretch; background: var(--ivory-card); }
 .story-text { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 20px; padding: 96px var(--gutter); }
@@ -638,6 +637,62 @@ a:hover { color: var(--madder); }
 .store .addr { font-size: 15px; color: var(--muted); line-height: 1.5; }
 .back-map { position: fixed; right: 24px; bottom: 24px; z-index: 8; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; background: var(--indigo); color: var(--ivory); text-decoration: none; font-size: 13px; font-weight: 600; border-radius: 50%; box-shadow: 0 6px 16px rgba(20, 26, 50, .3); }
 .back-map:hover { background: var(--madder); color: var(--ivory); }
+.hero-back, .shop-view-all-end, .store-thumb { display: none; }
+.store-body { display: flex; flex-direction: column; gap: 8px; }
+.store .go { font-size: 13px; font-weight: 600; color: var(--madder); }
+/* Phone city page ("Extra · Mobile city page — Khurja"). */
+@media (max-width: 600px) {
+  .city-hero { min-height: 300px; align-items: flex-end; padding: 20px var(--gutter) 28px; }
+  .city-hero .shade { background: linear-gradient(180deg, rgba(20, 26, 50, .35) 0%, rgba(20, 26, 50, .55) 45%, rgba(20, 26, 50, .88) 100%); }
+  .hero-back { display: inline-flex; position: absolute; left: var(--gutter); top: 18px; z-index: 2; align-items: center; min-height: 36px; padding: 0 14px; background: rgba(251, 248, 241, .92); color: var(--indigo); text-decoration: none; font-weight: 600; font-size: 13px; }
+  .city-hero .copy { gap: 8px; width: 100%; }
+  .city-hero .copy.has-dots { padding-bottom: 28px; }
+  .city-hero .copy .hero-eyebrow { font-size: 11px; letter-spacing: 3px; }
+  .city-hero h1 { font-size: 50px; }
+  .city-hero .copy .hero-hi { font-size: 15px; }
+  .city-hero .copy .hero-tag { font-size: 17px; line-height: 1.35; }
+  .city-hero .copy .btn-light { display: none; }
+  .slide-ctl { bottom: 14px; gap: 6px; }
+  .slide-ctl .arrow { display: none; }
+  .credit-chip { right: var(--gutter); left: auto; top: 18px; bottom: auto; font-size: 11px; }
+  .back-map { display: none; }
+
+  .story-text { padding: 32px var(--gutter) 28px; gap: 10px; }
+  .story-text h2 { font-size: 30px; line-height: 1.05; }
+  .story-text p { font-size: 14px; line-height: 1.65; }
+  .film { padding: 0 var(--gutter) 48px; border-top: 0; gap: 10px; }
+
+  #shop.band { padding: 48px var(--gutter) 56px; background: var(--ivory-band); gap: 20px; }
+  #shop h2 { font-size: 36px; line-height: 1.05; }
+  #shop .lede { font-size: 14px; line-height: 1.6; }
+  .shop-head .shop-view-all { display: none; }
+  .shop-view-all-end { display: inline-block; align-self: flex-start; font-size: 14px; padding-bottom: 3px; }
+  .shop-grid, .shop-grid.single { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; justify-items: stretch; }
+  .shop-card { max-width: none; min-width: 0; }
+  .shop-card .img { height: 160px; }
+  .shop-card .img .tag { left: 8px; top: 8px; padding: 2px 8px; font-size: 10px; letter-spacing: 1.5px; }
+  .shop-card .body { padding: 10px 10px 12px; gap: 3px; }
+  .shop-card .nm { font-size: 19px; }
+  .shop-card .maker { font-size: 11px; }
+  .shop-card .buy { flex-direction: column; align-items: stretch; gap: 8px; margin-top: 2px; }
+  .shop-card .price { font-size: 14px; }
+  .shop-card .buy .btn { width: 100%; min-height: 40px; padding: 0 !important; font-size: 13px !important; letter-spacing: 1px; }
+  .shop-card .buy form { width: 100%; }
+  .shop-card .wish-heart.overlay { width: 36px; height: 36px; top: 8px; right: 8px; }
+  .shop-card .wish-heart.overlay svg { width: 18px; height: 18px; }
+
+  .band { padding: 48px var(--gutter) 56px; gap: 16px; }
+  .band > h2.h2 { font-size: 36px; line-height: 1.05; }
+  .band > .lede { font-size: 14px; line-height: 1.6; }
+  .stores { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .store { flex-direction: row; align-items: stretch; gap: 0; padding: 0; border-top-width: 1px; border-color: var(--line); overflow: hidden; min-width: 0; }
+  .store-thumb { display: block; flex: none; width: 104px; height: 104px; object-fit: cover; background: var(--ivory-band); }
+  .store-body { flex: 1; min-width: 0; justify-content: center; gap: 5px; padding: 10px 14px; }
+  .store .nm { font-size: 22px; }
+  .store .rating { font-size: 13px; }
+  .store .addr { font-size: 12px; }
+  .store .go { font-size: 11px; }
+}
 @media (max-width: 600px) { .band { padding: 56px var(--gutter); } .soon-box { padding: 24px; } }
 
 /* --------------------------------------------------------------- search */
