@@ -30,7 +30,7 @@ export default async function HomePage() {
         <section id="best" className="best" aria-labelledby="best-h">
           <div className="best-head wrap">
             <h2 id="best-h" className="display h2s">{home.bestHeading}</h2>
-            <Link href="/art" className="ghost" style={{ minHeight: 48, fontSize: 15 }}>View all <span aria-hidden="true">→</span></Link>
+            <Link href="/art" className="ghost best-viewall">View all <span aria-hidden="true">→</span></Link>
           </div>
           <BestStrip items={best} />
         </section>
@@ -39,7 +39,7 @@ export default async function HomePage() {
       <CraftMap cities={cities} />
 
       <section id="cities" className="regions" aria-labelledby="cities-h">
-        <h2 id="cities-h" className="display h2" style={{ textAlign: "center" }}>{home.regionsHeading}</h2>
+        <h2 id="cities-h" className="display h2 regions-title">{home.regionsHeading}</h2>
         {cities.length === 0 ? (
           <p className="lede" style={{ margin: "0 auto", textAlign: "center" }}>Cities are being prepared. Please check back soon.</p>
         ) : (

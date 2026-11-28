@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { addToBag } from "@/app/bag/actions";
 import type { ShopifyProductDetail } from "@/lib/shopify";
+import WishlistHeart from "./WishlistHeart";
 
 function pickDefaultVariant(variants: ShopifyProductDetail["variants"]) {
   return variants.find((v) => v.availableForSale) ?? variants[0];
@@ -101,6 +102,7 @@ export default function ProductDetail({ product }: { product: ShopifyProductDeta
           ) : (
             <a className="btn" href="/contact">Sold out — ask us</a>
           )}
+          <WishlistHeart handle={product.handle} title={title} variant="inline" />
         </div>
       </div>
     </div>

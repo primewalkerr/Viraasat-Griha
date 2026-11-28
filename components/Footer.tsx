@@ -9,11 +9,11 @@ export default function Footer() {
           <span style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <img src="/logo.svg" alt="" width={44} height={44} />
             <span className="logo-text">
-              <span className="logo-en" style={{ fontSize: 34 }}>{brand.name}</span>
+              <span className="logo-en footer-name">{brand.name}</span>
               <span className="hindi" lang="hi" style={{ fontSize: 15, color: "var(--muted)" }}>{brand.nameHi}</span>
             </span>
           </span>
-          <p className="lede" style={{ fontSize: 16, maxWidth: 380 }}>{brand.footerBlurb}</p>
+          <p className="lede footer-blurb">{brand.footerBlurb}</p>
         </div>
         <nav className="footer-col" aria-labelledby="f-explore">
           <h2 id="f-explore">Explore</h2>
@@ -24,7 +24,7 @@ export default function Footer() {
         <nav className="footer-col" aria-labelledby="f-account">
           <h2 id="f-account">My account</h2>
           <Link href="/login">Log in</Link>
-          <Link href="/wishlist">Wishlist</Link>
+          <Link href="/account">Orders</Link>
           <Link href="/bag">Bag</Link>
         </nav>
         <nav className="footer-col" aria-labelledby="f-help">

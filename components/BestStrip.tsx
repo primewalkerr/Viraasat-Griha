@@ -49,6 +49,42 @@ export default function BestStrip({ items }: { items: Item[] }) {
     return () => { clearTimeout(first); clearInterval(tickTimer.current); clearTimeout(snapTimer.current); };
   }, [animate, step]);
 
+  // Phone swipe row: one card per step (240px card + 16px gap), wrapping at either end; auto-advances unless the
+  // viewer touched it in the last 4s or prefers reduced motion.
+  const swipeRef = useRef<HTMLDivElement>(null);
+  const swipeHeld = useRef(false);
+  const swipeResume = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const holdSwipe = useCallback(() => {
+    swipeHeld.current = true;
+    clearTimeout(swipeResume.current);
+    swipeResume.current = setTimeout(() => { swipeHeld.current = false; }, 4000);
+  }, []);
+  const scrollSwipe = useCallback((dir: number) => {
+    const el = swipeRef.current;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    if (max <= 0) return;
+    let x = el.scrollLeft + dir * 256;
+    if (x > max + 4) x = 0;
+    else if (x < -4) x = max;
+    el.scrollTo({ left: Math.max(0, Math.min(x, max)), behavior: "smooth" });
+  }, []);
+  const swipeStep = (dir: number) => { holdSwipe(); scrollSwipe(dir); };
+
+  useEffect(() => {
+    const el = swipeRef.current;
+    if (animate || !el) return;
+    const events = ["touchstart", "mousedown", "wheel", "focusin"] as const;
+    events.forEach((e) => el.addEventListener(e, holdSwipe, { passive: true }));
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const t = calm ? undefined : setInterval(() => { if (!swipeHeld.current) scrollSwipe(1); }, 3000);
+    return () => {
+      events.forEach((e) => el.removeEventListener(e, holdSwipe));
+      clearInterval(t);
+      clearTimeout(swipeResume.current);
+    };
+  }, [animate, holdSwipe, scrollSwipe]);
+
   // A manual click restarts the auto-advance timer so it doesn't fire right behind the click.
   const manualStep = (delta: number) => {
     step(delta);
@@ -69,7 +105,17 @@ export default function BestStrip({ items }: { items: Item[] }) {
   );
 
   if (!animate) {
-    return <div className="best-viewport"><div className="best-track static">{items.map((c) => card(c, c.handle))}</div></div>;
+    return (
+      <div className="best-viewport">
+        <button type="button" aria-label="Previous art" className="best-arrow mini prev" onClick={() => swipeStep(-1)}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
+        <button type="button" aria-label="Next art" className="best-arrow mini next" onClick={() => swipeStep(1)}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+        </button>
+        <div ref={swipeRef} className="best-track static">{items.map((c) => card(c, c.handle))}</div>
+      </div>
+    );
   }
 
   // Three copies make the loop seamless; only the middle copy is reachable by keyboard and screen readers.

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { ShopifyProduct } from "@/lib/shopify";
 import { Caret, FilterIcon } from "./Icons";
+import WishlistHeart from "./WishlistHeart";
 
 const SORTS = [
   ["featured", "Featured"],
@@ -121,15 +122,18 @@ export default function ArtGrid({ items }: { items: ShopifyProduct[] }) {
       ) : (
         <div className="art-grid">
           {list.map((a) => (
-            <Link key={a.handle} href={`/product/${a.handle}`} className="card art-card">
-              <div className="img">
-                {a.image ? <img src={a.image} alt={a.title} className="ph" /> : null}
-              </div>
-              <div className="body">
-                <span className="craft">{a.title}</span>
-                <span className="price">{a.price}</span>
-              </div>
-            </Link>
+            <div key={a.handle} className="card wish-host">
+              <Link href={`/product/${a.handle}`} className="art-card">
+                <div className="img">
+                  {a.image ? <img src={a.image} alt={a.title} className="ph" /> : null}
+                </div>
+                <div className="body">
+                  <span className="craft">{a.title}</span>
+                  <span className="price">{a.price}</span>
+                </div>
+              </Link>
+              <WishlistHeart handle={a.handle} title={a.title} />
+            </div>
           ))}
         </div>
       )}

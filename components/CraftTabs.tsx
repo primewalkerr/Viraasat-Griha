@@ -8,6 +8,7 @@ import type { ShopifyProduct } from "@/lib/shopify";
 import type { CraftTab, Media } from "@/lib/site";
 import { SoundOffIcon, SoundOnIcon } from "./Icons";
 import Photo from "./Photo";
+import WishlistHeart from "./WishlistHeart";
 
 function Film({ m }: { m: Media }) {
   const [muted, setMuted] = useState(true);
@@ -101,6 +102,7 @@ export default function CraftTabs({ cityName, crafts, items, preview }: {
                 <Link href={`/product/${item.handle}`} aria-label={item.title} className="img">
                   {item.image ? <img src={item.image} alt={item.title} /> : <Photo media={cur.thumb} alt={item.title} />}
                 </Link>
+                <WishlistHeart handle={item.handle} title={item.title} />
                 <div className="body">
                   <Link href={`/product/${item.handle}`} className="nm">{item.title}</Link>
                   <span className="maker">Made by hand in {cityName}</span>

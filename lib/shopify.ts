@@ -171,7 +171,7 @@ const PRODUCTS_BY_HANDLES = `
 `;
 
 /** Real Shopify products matching any of these handles, in one request. Missing handles are just absent from the map. */
-async function getShopifyProducts(handles: string[]): Promise<Map<string, ShopifyProduct>> {
+export async function getShopifyProducts(handles: string[]): Promise<Map<string, ShopifyProduct>> {
   const out = new Map<string, ShopifyProduct>();
   if (!config.shopifyReady || handles.length === 0) return out;
   const query = handles.map((h) => `handle:'${h}'`).join(" OR ");

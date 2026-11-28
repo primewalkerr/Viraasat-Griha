@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Photo from "@/components/Photo";
 import ProductDetail from "@/components/ProductDetail";
+import WishlistHeart from "@/components/WishlistHeart";
 import { addToBag } from "@/app/bag/actions";
 import { dummyPrice } from "@/lib/content";
 import { getCollectionProducts, getShopifyProduct, getShopifyProductDetail, type ShopifyProduct } from "@/lib/shopify";
@@ -55,15 +56,18 @@ function CraftGrid({ craft: a, items }: { craft: ArtCard; items: ShopifyProduct[
       </p>
       <div className="art-grid">
         {items.map((item) => (
-          <Link key={item.handle} href={`/product/${item.handle}`} className="card art-card">
-            <div className="img">
-              {item.image ? <img src={item.image} alt={item.title} className="ph" /> : null}
-            </div>
-            <div className="body">
-              <span className="craft">{item.title}</span>
-              <span className="price">{item.price}</span>
-            </div>
-          </Link>
+          <div key={item.handle} className="card wish-host">
+            <Link href={`/product/${item.handle}`} className="art-card">
+              <div className="img">
+                {item.image ? <img src={item.image} alt={item.title} className="ph" /> : null}
+              </div>
+              <div className="body">
+                <span className="craft">{item.title}</span>
+                <span className="price">{item.price}</span>
+              </div>
+            </Link>
+            <WishlistHeart handle={item.handle} title={item.title} />
+          </div>
         ))}
       </div>
       <div style={{ marginTop: 24 }}>
