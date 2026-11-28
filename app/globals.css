@@ -315,6 +315,8 @@ a:hover { color: var(--madder); }
 .order-status { align-self: flex-start; padding: 4px 12px; border: 1px solid var(--indigo); color: var(--indigo); font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; }
 .order-status.delivered { border-color: #2e6b4f; color: #2e6b4f; }
 .order-status.processing { border-color: var(--madder); color: var(--madder); }
+.order-status.cancelled { border-color: var(--line); color: var(--muted); }
+.order-card .order-track { align-self: flex-start; font-size: 14px; font-weight: 600; color: var(--indigo); }
 .order-card .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
 .order-card .thumbs { display: flex; gap: 8px; }
 .order-card .thumbs img { width: 64px; height: 64px; object-fit: cover; display: block; border: 1px solid var(--line); }

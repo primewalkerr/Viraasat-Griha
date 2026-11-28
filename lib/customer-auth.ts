@@ -125,7 +125,8 @@ async function customerAccountFetch<T>(accessToken: string, query: string, varia
   }
 }
 
-export type CustomerOrder = { id: string; number: string; date: string; status: string; total: string; images: string[] };
+export type OrderTone = "delivered" | "processing" | "cancelled" | "active";
+export type CustomerOrder = { id: string; number: string; date: string; status: string; tone: OrderTone; statusUrl: string | null; total: string; images: string[] };
 export type CustomerAddress = { id: string; name: string | null; address1: string | null; address2: string | null; city: string | null; province: string | null; zip: string | null; phone: string | null; isDefault: boolean };
 export type Customer = { firstName: string | null; lastName: string | null; email: string | null; orders: CustomerOrder[]; addresses: CustomerAddress[] };
 
@@ -140,7 +141,7 @@ const CUSTOMER_QUERY = `
       }
       orders(first: 10, sortKey: PROCESSED_AT, reverse: true) {
         edges { node {
-          id name processedAt financialStatus fulfillmentStatus
+          id name processedAt cancelledAt financialStatus fulfillmentStatus statusPageUrl
           totalPrice { amount currencyCode }
           lineItems(first: 3) { edges { node { image { url } } } }
         } }
@@ -154,11 +155,29 @@ function formatPrice(amount: string, currency: string): string {
   return currency === "INR" ? `₹${n.toLocaleString("en-IN")}` : `${currency} ${n.toLocaleString("en-IN")}`;
 }
 
-function humanStatus(fulfillment: string, financial: string): string {
-  if (fulfillment === "FULFILLED") return "Delivered";
-  if (fulfillment === "IN_PROGRESS" || fulfillment === "PARTIAL") return "Shipped";
-  if (financial === "PAID") return "Processing";
-  return "Pending";
+// Customer Account API 2025-01 reports shipment progress in fulfillmentStatus (DELIVERED, IN_TRANSIT, ...), not FULFILLED/UNFULFILLED.
+const FULFILLMENT_LABELS: Record<string, [string, OrderTone]> = {
+  DELIVERED: ["Delivered", "delivered"],
+  PICKED_UP: ["Delivered", "delivered"],
+  OUT_FOR_DELIVERY: ["Out for delivery", "active"],
+  ATTEMPTED_TO_DELIVER: ["Delivery attempted", "processing"],
+  IN_TRANSIT: ["Shipped", "active"],
+  ON_ITS_WAY: ["Shipped", "active"],
+  CONFIRMED: ["Shipped", "active"],
+  MULTIPLE_SHIPMENTS: ["Shipped in parts", "active"],
+  READY_FOR_PICKUP: ["Ready for pickup", "active"],
+  PREPARING_FOR_SHIPPING: ["Preparing to ship", "processing"],
+  THERE_WAS_A_PROBLEM: ["Delivery issue", "processing"],
+};
+
+function humanStatus(o: { cancelledAt: string | null; fulfillmentStatus: string | null; financialStatus: string | null }): [string, OrderTone] {
+  if (o.cancelledAt) return ["Cancelled", "cancelled"];
+  if (o.financialStatus === "REFUNDED") return ["Refunded", "cancelled"];
+  const shipped = o.fulfillmentStatus ? FULFILLMENT_LABELS[o.fulfillmentStatus] : undefined;
+  if (shipped) return shipped;
+  if (o.financialStatus === "PAID" || o.financialStatus === "PARTIALLY_REFUNDED") return ["Processing", "processing"];
+  if (o.financialStatus === "VOIDED" || o.financialStatus === "EXPIRED") return ["Payment not completed", "cancelled"];
+  return ["Order placed", "processing"];
 }
 
 export async function getCustomer(accessToken: string): Promise<Customer | null> {
@@ -169,14 +188,19 @@ export async function getCustomer(accessToken: string): Promise<Customer | null>
     firstName: c.firstName ?? null,
     lastName: c.lastName ?? null,
     email: c.emailAddress?.emailAddress ?? null,
-    orders: (c.orders?.edges ?? []).map(({ node: o }: any) => ({
-      id: o.id,
-      number: o.name,
-      date: new Date(o.processedAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }),
-      status: humanStatus(o.fulfillmentStatus, o.financialStatus),
-      total: formatPrice(o.totalPrice.amount, o.totalPrice.currencyCode),
-      images: (o.lineItems?.edges ?? []).map((e: any) => e.node.image?.url).filter(Boolean),
-    })),
+    orders: (c.orders?.edges ?? []).map(({ node: o }: any) => {
+      const [status, tone] = humanStatus(o);
+      return {
+        id: o.id,
+        number: o.name,
+        date: new Date(o.processedAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }),
+        status,
+        tone,
+        statusUrl: typeof o.statusPageUrl === "string" && o.statusPageUrl.startsWith("https://") ? o.statusPageUrl : null,
+        total: formatPrice(o.totalPrice.amount, o.totalPrice.currencyCode),
+        images: (o.lineItems?.edges ?? []).map((e: any) => e.node.image?.url).filter(Boolean),
+      };
+    }),
     addresses: (c.addresses?.edges ?? []).map(({ node: a }: any) => ({
       id: a.id,
       name: [a.firstName, a.lastName].filter(Boolean).join(" ") || null,

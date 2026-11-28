@@ -5,12 +5,6 @@ import type { Customer } from "@/lib/customer-auth";
 
 const TABS = ["Past orders", "Addresses", "Account details"] as const;
 
-function statusClass(status: string): string {
-  if (status === "Delivered") return "order-status delivered";
-  if (status === "Processing") return "order-status processing";
-  return "order-status";
-}
-
 export default function AccountTabs({ customer }: { customer: Customer }) {
   const [tab, setTab] = useState(0);
 
@@ -37,7 +31,7 @@ export default function AccountTabs({ customer }: { customer: Customer }) {
                       <span className="num">Order {o.number}</span>
                       <span className="placed">Placed on {o.date}</span>
                     </div>
-                    <span className={statusClass(o.status)}>{o.status}</span>
+                    <span className={`order-status ${o.tone}`}>{o.status}</span>
                   </div>
                   <div className="foot">
                     <div className="thumbs">
@@ -47,6 +41,9 @@ export default function AccountTabs({ customer }: { customer: Customer }) {
                     </div>
                     <span style={{ fontSize: 18, fontWeight: 600 }}>{o.total}</span>
                   </div>
+                  {o.statusUrl && (
+                    <a className="order-track" href={o.statusUrl} target="_blank" rel="noopener noreferrer">Track order ›</a>
+                  )}
                 </div>
               ))
             ) : (
