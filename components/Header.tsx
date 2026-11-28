@@ -4,6 +4,7 @@ import { brand } from "@/lib/content";
 import { getCart } from "@/lib/shopify";
 import { readSession } from "@/lib/customer-session";
 import { BagIcon, HeartIcon, SearchIcon, UserIcon } from "./Icons";
+import MobileMenu from "./MobileMenu";
 
 export default async function Header() {
   const cartId = (await cookies()).get("vg_cart_id")?.value;
@@ -13,6 +14,7 @@ export default async function Header() {
 
   return (
     <header className="site-header">
+      <MobileMenu bagCount={count} loggedIn={loggedIn} />
       <Link href="/" className="logo" aria-label="Viraasat Griha, home">
         <img src="/logo.svg" alt="" width={40} height={40} className="logo-mark" />
         <span className="logo-text">
@@ -20,6 +22,7 @@ export default async function Header() {
           <span className="logo-hi" lang="hi">{brand.nameHi}</span>
         </span>
       </Link>
+      <Link href="/search" className="search-btn" aria-label="Search"><SearchIcon /></Link>
       <nav className="nav-icons" aria-label="Search, wishlist, bag and account">
         <Link href="/search"><SearchIcon /><span>Search</span></Link>
         <Link href="/wishlist"><HeartIcon /><span>Wishlist</span></Link>

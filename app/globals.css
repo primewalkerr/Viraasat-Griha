@@ -79,16 +79,22 @@ a:hover { color: var(--madder); }
 .nav-icons a { position: relative; display: inline-flex; flex-direction: column; align-items: center; gap: 4px; min-width: 44px; text-decoration: none; color: var(--indigo); font-size: 12px; font-weight: 600; letter-spacing: .5px; }
 .nav-icons a:hover { color: var(--madder); }
 .bag-count { position: absolute; top: -6px; right: 2px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--madder); color: var(--ivory); font-size: 11px; display: flex; align-items: center; justify-content: center; padding: 0 4px; box-sizing: border-box; }
-/* Phone header (design "Extra · Mobile home"): centred logo, then a full-width row of four equal tap targets. */
+.menu-btn, .search-btn, .menu-panel { display: none; }
+/* Phone header ("Mobile home prototype"): ☰ · logo · search in one row; the menu drops down under the header. */
 @media (max-width: 600px) {
-  .site-header { flex-direction: column; align-items: stretch; gap: 0; padding: 0; }
-  .logo { justify-content: center; gap: 12px; padding: 16px 20px 8px; }
-  .logo-mark { width: 44px; height: 44px; }
-  .logo-en { font-size: 26px; letter-spacing: 4px; }
-  .logo-hi { font-size: 12px; }
-  .nav-icons { gap: 0; border-top: 1px solid var(--line); }
-  .nav-icons a { flex: 1 1 0; justify-content: center; min-height: 56px; }
-  .nav-icons .bag-count { top: 6px; right: auto; left: calc(50% + 6px); min-width: 16px; height: 16px; font-size: 10px; }
+  .site-header { position: relative; z-index: 40; flex-wrap: nowrap; gap: 4px; padding: 10px 12px; }
+  .logo { flex: 0 1 auto; min-width: 0; gap: 8px; }
+  .logo-mark { width: 40px; height: 40px; }
+  .logo-text { gap: 1px; min-width: 0; }
+  .logo-en { font-size: 19px; letter-spacing: 2px; white-space: nowrap; }
+  .logo-hi { font-size: 11px; }
+  .nav-icons { display: none; }
+  .menu-btn, .search-btn { display: flex; flex: none; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: var(--indigo); cursor: pointer; align-items: center; justify-content: center; }
+  .menu-panel { position: absolute; left: 0; right: 0; top: 100%; z-index: 50; display: flex; flex-direction: column; background: var(--ivory-card); border-bottom: 1px solid var(--line); box-shadow: 0 14px 28px rgba(36, 31, 26, .2); }
+  .menu-panel[hidden] { display: none; }
+  .menu-panel a { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 20px; border-top: 1px solid var(--line); text-decoration: none; color: var(--indigo); font-size: 16px; font-weight: 600; }
+  .menu-panel a:hover { color: var(--madder); }
+  .menu-count { min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: var(--madder); color: var(--ivory); font-size: 12px; display: flex; align-items: center; justify-content: center; }
 }
 
 .preview-bar { background: var(--madder); color: var(--ivory); font-size: 14px; padding: 8px var(--gutter); text-align: center; }
@@ -145,11 +151,13 @@ a:hover { color: var(--madder); }
 .video-sound:hover { background: rgba(20, 26, 50, .75); }
 .hero-seal { display: none; }
 @media (max-width: 600px) {
-  .hero-seal { display: block; width: 84px; height: 84px; flex: none; filter: drop-shadow(0 4px 14px rgba(0, 0, 0, .45)); }
-  .hero { min-height: 560px; padding: 64px var(--gutter) 56px; gap: 14px; }
-  .hero-eyebrow { font-size: 12px; letter-spacing: 3px; }
-  .hero-title { font-size: 56px; letter-spacing: 3px; }
-  .hero .btn-light { min-height: 48px; padding: 0 32px; font-size: 15px; margin-top: 10px; }
+  .hero-seal { display: block; width: 64px; height: 64px; flex: none; filter: drop-shadow(0 4px 14px rgba(0, 0, 0, .45)); }
+  .hero { min-height: 460px; padding: 48px var(--gutter) 44px; gap: 12px; }
+  .hero-eyebrow { font-size: 11px; letter-spacing: 2px; white-space: nowrap; }
+  .hero-title { font-size: 30px; letter-spacing: 2px; white-space: nowrap; }
+  .hero-hi { font-size: 14px; }
+  .hero-tag { font-size: 17px; white-space: nowrap; }
+  .hero .btn-light { min-height: 44px; padding: 0 26px; font-size: 14px; margin-top: 10px; }
 }
 
 /* ---------------------------------------------------------- best strip */
@@ -240,23 +248,40 @@ a:hover { color: var(--madder); }
   .sel-card { display: flex; }
 }
 
-.pin-float { display: none; }
-/* Phone ("Mobile home prototype"): double frame, small cartouche, and the city card floating on the map. */
+.map-phone, .map-cardbar { display: none; }
+/* Phone ("Mobile home prototype"): taller framed map with a two-line cartouche, and a flip card for the
+   selected city in a bar under the map (drawn as one bordered block with it). */
 @media (max-width: 600px) {
-  .map-box { border-color: var(--map-ink); }
+  .map-box { aspect-ratio: 620 / 780; border-color: var(--map-ink); border-bottom: 0; box-shadow: inset 0 0 50px rgba(122, 92, 46, .3); }
   .map-box::after { content: ""; position: absolute; inset: 5px; border: 1px solid var(--rule); pointer-events: none; }
-  .map-box .cartouche { display: block; left: 12px; top: 12px; z-index: 2; padding: 3px 10px; font-size: 12px; letter-spacing: 2px; background: var(--parchment); border-color: var(--map-ink); }
-  .map-box .cartouche .hindi { font-size: 10px; letter-spacing: 0; }
-  .sel-card { display: none; }
-  .pin-float {
-    position: absolute; z-index: 6; width: 120px; display: flex; flex-direction: column; background: var(--ivory-card);
-    border: 1px solid var(--indigo); text-decoration: none; color: var(--ink); box-shadow: 0 8px 18px rgba(36, 31, 26, .28);
-    transition: left .8s cubic-bezier(.45, 0, .25, 1), top .8s cubic-bezier(.45, 0, .25, 1);
+  .map-compact { display: none; }
+  .map-phone { display: block; }
+  .map-box .pin { top: calc(var(--py) * 1% - 13px); transition: transform 1.4s cubic-bezier(.45, 0, .25, 1), box-shadow 1.4s ease, background .6s ease, filter .4s ease; }
+  .map-box .cartouche {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; left: 10px; top: 10px; z-index: 5;
+    height: 46px; box-sizing: border-box; padding: 0 12px; font-size: 11px; letter-spacing: 1.5px; line-height: 1.1;
+    background: var(--parchment); border-color: var(--map-ink);
   }
-  .pin-float img, .pin-float .photo-missing { width: 100%; height: 54px; object-fit: cover; display: block; font-size: 12px; }
-  .pin-float .name { padding: 6px 8px 0; font-family: var(--display); font-size: 18px; font-weight: 600; line-height: 1.1; color: var(--indigo); }
-  .pin-float .sub { padding: 1px 8px 0; font-size: 10px; line-height: 1.3; color: var(--muted); }
-  .pin-float .view { padding: 3px 8px 8px; margin: 0; font-size: 11px; }
+  .map-box .cartouche .hindi { font-size: 10px; letter-spacing: 0; font-weight: 400; }
+  .sel-card { display: none; }
+  .map-cardbar {
+    display: block; flex: 1 1 100%; max-width: 520px; width: 100%; margin: -20px auto 0; box-sizing: border-box; padding: 10px;
+    background: var(--parchment); border: 1px solid var(--map-ink); border-top: 1px solid var(--rule);
+  }
+  .flip-stage { position: relative; height: 60px; perspective: 600px; }
+  .flip-card {
+    position: absolute; inset: 0; box-sizing: border-box; overflow: hidden; display: flex; align-items: stretch;
+    background: var(--ivory-card); border: 1px solid var(--indigo); text-decoration: none; color: var(--ink);
+    box-shadow: 0 8px 18px rgba(36, 31, 26, .28); backface-visibility: hidden;
+    transform: rotateX(-90deg); opacity: 0; pointer-events: none; z-index: 1;
+    transition: transform 1s cubic-bezier(.45, 0, .25, 1), opacity .8s ease;
+  }
+  .flip-card.on { transform: none; opacity: 1; pointer-events: auto; z-index: 2; transition: transform 1.2s cubic-bezier(.45, 0, .25, 1) .5s, opacity 1.2s ease .5s; }
+  .flip-card img, .flip-card .photo-missing { width: 58px; height: 58px; flex: none; object-fit: cover; display: block; font-size: 10px; }
+  .flip-card .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 4px 12px; }
+  .flip-card .name { font-family: var(--display); font-size: 18px; font-weight: 600; line-height: 1.15; color: var(--indigo); }
+  .flip-card .sub { font-size: 10px; line-height: 1.4; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .flip-card .go { flex: none; align-self: center; margin: 0 12px 0 8px; padding: 7px 11px; border: 1px solid var(--madder); font-size: 11px; line-height: 1; font-weight: 600; color: var(--madder); white-space: nowrap; }
 }
 
 /* ---------------------------------------------------------- city cards */

@@ -33,13 +33,6 @@ export default function CraftMap({ cities }: { cities: CityCard[] }) {
 
   if (!pins.length) return null;
   const sel = pins[active % pins.length];
-  // Phone: the selected city's card floats beside its pin, on whichever side has room, kept inside the map.
-  const cx = ((sel.mapX! + 336 - 340) / 620) * 100;
-  const cy = ((sel.mapY! - 10) / 680) * 100;
-  const floatPos = {
-    left: cx < 50 ? `calc(${cx}% + 22px)` : `calc(${cx}% - 142px)`,
-    top: `clamp(8px, calc(${cy}% - 60px), calc(100% - 133px))`,
-  };
   const hold = () => { paused.current = true; };
   const release = () => { paused.current = false; };
 
@@ -75,6 +68,13 @@ export default function CraftMap({ cities }: { cities: CityCard[] }) {
           </g>
           <Land />
         </svg>
+        {/* Phone: taller frame with room above India for the cartouche. */}
+        <svg className="map-phone" viewBox="340 -90 620 780" aria-hidden="true">
+          <g fill="none" stroke="#B79B63" strokeWidth="1.5" opacity=".6">
+            <path d="M340 96H960M340 360H960M340 640H960" /><path d="M492 -90V690M656 -90V690M820 -90V690" />
+          </g>
+          <Land />
+        </svg>
         <div className="cartouche">{home.cartouche} <span className="hindi" lang="hi">{home.cartoucheHi}</span></div>
         <p className="map-note">{home.mapDisclaimer}</p>
 
@@ -91,6 +91,7 @@ export default function CraftMap({ cities }: { cities: CityCard[] }) {
               ["--y" as string]: (c.mapY! / 700) * 100,
               ["--cx" as string]: ((c.mapX! + 336 - 340) / 620) * 100,
               ["--cy" as string]: ((c.mapY! - 10) / 680) * 100,
+              ["--py" as string]: ((c.mapY! + 90) / 780) * 100,
             }}
           >
             {c.pin}
@@ -106,13 +107,26 @@ export default function CraftMap({ cities }: { cities: CityCard[] }) {
             <span className="view">View city →</span>
           </Link>
         ))}
+      </div>
 
-        <Link href={`/city/${sel.slug}`} className="pin-float" style={floatPos} aria-label={`Open ${sel.name} city page`}>
-          <Photo media={sel.photo} alt="" label="" />
-          <span className="name">{sel.name}</span>
-          <span className="sub">{subline(sel)}</span>
-          <span className="view">View city →</span>
-        </Link>
+      {/* Phone: the selected city's card sits under the map and flips over to the next city as the pins cycle. */}
+      <div className="map-cardbar">
+        <div className="flip-stage">
+          {pins.map((c, i) => {
+            const on = i === active % pins.length;
+            return (
+              <Link key={c.slug} href={`/city/${c.slug}`} className={"flip-card" + (on ? " on" : "")}
+                aria-hidden={!on} tabIndex={on ? 0 : -1} aria-label={`Open ${c.name} city page`}>
+                <Photo media={c.photo} alt="" label="" />
+                <span className="txt">
+                  <span className="name">{c.name}</span>
+                  <span className="sub">{subline(c)}</span>
+                </span>
+                <span className="go">View city →</span>
+              </Link>
+            );
+          })}
+        </div>
       </div>
 
       <Link href={`/city/${sel.slug}`} className="sel-card">
